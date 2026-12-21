@@ -70,17 +70,21 @@ export function useOrder() {
     state.draft.selections[groupKey] = setLevel(state.draft.selections[groupKey] ?? [], name, lvl)
   }
   // Sides, drinks and desserts picked on the builder: added to the bag as their own lines.
-  // Each is { slug, selections } (selections hold a choice such as the Jarritos flavor).
+  // Each is { slug, selections, qty } (selections hold a choice such as the Jarritos flavor).
   const extrasOf = () => (state.draft.extras ?? (state.draft.extras = []))
   function toggleExtra(slug, selections = {}) {
     const list = extrasOf()
     const at = list.findIndex((x) => (x.slug ?? x) === slug)
     if (at >= 0) list.splice(at, 1)
-    else list.push({ slug, selections: JSON.parse(JSON.stringify(selections)) })
+    else list.push({ slug, selections: JSON.parse(JSON.stringify(selections)), qty: 1 })
   }
   function setExtraChoice(slug, groupKey, name) {
     const x = extrasOf().find((e) => e.slug === slug)
     if (x) x.selections = { ...x.selections, [groupKey]: [{ name, level: 'regular' }] }
+  }
+  function setExtraQty(slug, n) {
+    const x = extrasOf().find((e) => e.slug === slug)
+    if (x) x.qty = Math.min(20, Math.max(1, n))
   }
   const setUtensils = (on) => (state.utensils = !!on)
   const clear = (groupKey) => (state.draft.selections[groupKey] = [])
@@ -104,17 +108,17 @@ export function useOrder() {
       const slug = x.slug ?? x
       const sel = x.selections ?? {}
       if (!findItem(slug)) continue
-      if (Object.keys(sel).length) state.lines.push({ id: uid(), itemSlug: slug, qty: 1, label: '', selections: sel })
-      else quickAdd(slug)
+      if (Object.keys(sel).length) state.lines.push({ id: uid(), itemSlug: slug, qty: x.qty ?? 1, label: '', selections: sel })
+      else quickAdd(slug, x.qty ?? 1)
     }
     state.draft = null
     return line
   }
 
-  const quickAdd = (itemSlug) => {
+  const quickAdd = (itemSlug, qty = 1) => {
     const existing = state.lines.find((l) => l.itemSlug === itemSlug && !l.label && !Object.keys(l.selections).length)
-    if (existing) existing.qty = Math.min(20, existing.qty + 1)
-    else state.lines.push({ id: uid(), itemSlug, qty: 1, label: '', selections: {} })
+    if (existing) existing.qty = Math.min(20, existing.qty + qty)
+    else state.lines.push({ id: uid(), itemSlug, qty, label: '', selections: {} })
   }
   // Add an item as-is (its default choices plus any `preset` picks), e.g. a family kit or kids meal
   // from a picker card; leaves any draft alone.
@@ -141,7 +145,7 @@ export function useOrder() {
 
   return {
     state, store, count, subtotal, totalsFor, draftItem, draftUnit,
-    chooseStore, openDraft, pick, level, clear, toggleExtra, setExtraChoice, setUtensils, setQty, setEvent, setLabel, discardDraft, commitDraft,
+    chooseStore, openDraft, pick, level, clear, toggleExtra, setExtraChoice, setExtraQty, setUtensils, setQty, setEvent, setLabel, discardDraft, commitDraft,
     quickAdd, addLine, removeLine, duplicateLine, setLineQty, clearBag,
   }
 }

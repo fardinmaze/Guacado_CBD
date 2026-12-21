@@ -144,7 +144,7 @@ describe('App smoke test', () => {
     expect(crew.find('output').text()).toBe('08')
     await crew.findAll('.crew__step button')[1].trigger('click')
     expect(crew.find('output').text()).toBe('09')
-    await crew.findAll('.crew__seg button')[1].trigger('click') // Hungry
+    await crew.findAll('.crew__seg button')[1].trigger('click') // Full Plate
     const items = crew.findAll('.crew__list li').map((l) => l.text())
     expect(items).toEqual(['5 bowls & burritos', '10 tacos', '3 chips & dips', '9 drinks'])
     wrapper.unmount()

@@ -8,12 +8,14 @@ import { useToast } from '@/composables/useToast'
 import badge from '@/assets/logos/guacado-badge.webp'
 import StickyBar from '@/order/components/StickyBar.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import QtyStepper from '@/order/components/QtyStepper.vue'
 
 // /order/:store/drinks | sides | desserts — a whole menu shelf on one page, dressed like the
 // Kids / Family Kit pickers: photo banner, then a photo card per item with its price and ADD TO BAG.
 // Items with a choice (Jarritos flavor, Coke or Sprite, dip size) show it as chips on the card;
 // a default choice (4 oz) starts picked, otherwise one must be picked before adding. Sized dips
-// swap the card photo to the picked size. Guests stay on the page so they can add several.
+// swap the card photo to the picked size. Drinks have a how-many counter. Guests stay on the
+// page so they can add several.
 const props = defineProps({
   store: { type: String, required: true },
   kind: { type: String, default: 'drinks' },
@@ -57,6 +59,9 @@ const KIDS_MILK = { name: 'Organic Milk Kids', image: '/media/build/drink-kids-m
 const choiceGroup = (d) => d.groups.find((g) => g.minSelect > 0) ?? null
 const picked = reactive({}) // slug -> option name
 const missing = reactive({}) // slug -> true when ADD was pressed without a choice
+const qty = reactive({}) // slug -> how many to add (drinks only)
+const isDrink = (d) => d.category === 'beverages'
+const qtyOf = (d) => qty[d.slug] ?? 1
 watch(all, (items) => items.forEach((d) => {
   const def = choiceGroup(d)?.options.find((o) => o.isDefault)
   if (def && !picked[d.slug]) picked[d.slug] = def.name
@@ -85,9 +90,11 @@ function add(d) {
     missing[d.slug] = true
     return
   }
-  if (g) order.addLine(d.slug, '', { selections: { [g.key]: [{ name: picked[d.slug], level: 'regular' }] } })
-  else order.quickAdd(d.slug)
-  toast.show(`${g ? `${d.name} (${picked[d.slug]})` : d.name} added`)
+  const n = qtyOf(d)
+  if (g) order.addLine(d.slug, '', { qty: n, selections: { [g.key]: [{ name: picked[d.slug], level: 'regular' }] } })
+  else order.quickAdd(d.slug, n)
+  qty[d.slug] = 1
+  toast.show(`${n > 1 ? `${n} × ` : ''}${g ? `${d.name} (${picked[d.slug]})` : d.name} added`)
 }
 </script>
 
@@ -132,6 +139,8 @@ function add(d) {
               >{{ o.name }}{{ chipPrice(choiceGroup(d), o) }}</button>
             </fieldset>
             <p v-if="missing[d.slug]" class="dc__err" role="alert">Choose one first.</p>
+
+            <QtyStepper v-if="isDrink(d)" :model-value="qtyOf(d)" :label="d.name" @update:model-value="qty[d.slug] = $event" />
 
             <button type="button" class="dc__add" @click="add(d)">Add to bag<span class="sr-only">: {{ d.name }}</span></button>
           </div>

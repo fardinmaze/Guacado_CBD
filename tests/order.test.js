@@ -404,6 +404,25 @@ describe('ordering flow in the app', () => {
     wrapper.unmount()
   })
 
+  it('builder: each picked drink has its own how-many counter', async () => {
+    const { wrapper } = await mountAt(`${B}?base=bowl`)
+    const more = (name) => wrapper.find(`#sec-drinks [aria-label="One more ${name}"]`)
+    expect(more('Mexican Soda').exists()).toBe(false)
+    await click(wrapper, 'Grill Chicken', '.bc__btn')
+    await click(wrapper, 'Mexican Soda', '.bc__btn')
+    await click(wrapper, 'Sprite', '#sec-drinks .chip')
+    await click(wrapper, 'Tractor Tea', '.bc__btn')
+    await more('Mexican Soda').trigger('click')
+    await more('Tractor Tea').trigger('click')
+    await more('Tractor Tea').trigger('click')
+    useOrder().commitDraft()
+    expect(useOrder().state.lines.slice(1)).toMatchObject([
+      { itemSlug: 'mexican-soda', qty: 2 },
+      { itemSlug: 'organic-tractor-tea', qty: 3 },
+    ])
+    wrapper.unmount()
+  })
+
   it('Return to menu goes straight to the menu page', async () => {
     const { wrapper } = await mountAt(`${B}?base=bowl`)
     expect(wrapper.find('a.back').attributes('href')).toBe('/menu')
@@ -713,6 +732,10 @@ describe('ordering flow in the app', () => {
       { itemSlug: 'red-bull', qty: 1 },
     ])
     expect(router.currentRoute.value.path).toBe('/order/brooklyn-5119-a-avenue-u/drinks') // stays to add more
+    await card('Water').find('[aria-label="One more Water"]').trigger('click')
+    await card('Water').find('.dc__add').trigger('click')
+    expect(useOrder().state.lines.at(-1)).toMatchObject({ itemSlug: 'water', qty: 2 })
+    expect(card('Water').find('output').text()).toBe('1') // counter starts over
     wrapper.unmount()
   })
 

@@ -8,6 +8,7 @@ import { useOrder } from '@/order/useOrder'
 import { useToast } from '@/composables/useToast'
 import BuildCard from '@/order/components/BuildCard.vue'
 import MealNameDialog from '@/order/components/MealNameDialog.vue'
+import QtyStepper from '@/order/components/QtyStepper.vue'
 
 // Build your own, laid out like chipotle.com/order/build/burrito-bowl.
 // 1. Choose a base (Bowl, Burrito...). Once chosen it is kept in the URL (?base=burrito) and the
@@ -42,6 +43,7 @@ const EXTRAS = SECTIONS.filter((s) => s.extras)
 const extraItems = (s) => s.extras.map(findItem).filter((i) => i?.image)
 const extraOf = (slug) => (draft.value?.extras ?? []).find((x) => (x.slug ?? x) === slug)
 const extraPicked = (slug) => !!extraOf(slug)
+const extraQty = (slug) => extraOf(slug)?.qty ?? 1
 // Extras with a choice (Jarritos flavor): the choice shows as chips under the picked card.
 const choiceGroup = (x) => x.groups?.[0] ?? null
 const choiceOf = (x) => extraOf(x.slug)?.selections?.[choiceGroup(x)?.key]?.[0]?.name ?? ''
@@ -349,6 +351,9 @@ async function confirmName(name) {
                 {{ o.name }}
               </button>
             </div>
+            <template v-if="s.key === 'drinks' && extraPicked(x.slug)" #side>
+              <QtyStepper small :model-value="extraQty(x.slug)" :label="x.name" @update:model-value="order.setExtraQty(x.slug, $event)" />
+            </template>
           </BuildCard>
         </ul>
       </section>

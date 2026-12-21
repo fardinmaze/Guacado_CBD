@@ -9,9 +9,9 @@ const picker = useLocationPicker()
 const people = ref(8)
 const hunger = ref('')
 const LEVELS = [
-  { id: 'snacky', label: 'Snacky', perPerson: 0.75, chipsPer: 6 },
-  { id: 'hungry', label: 'Hungry', perPerson: 1, chipsPer: 4 },
-  { id: 'starving', label: 'Starving', perPerson: 1.5, chipsPer: 3 },
+  { id: 'light', label: 'Light Bite', perPerson: 0.75, chipsPer: 6 },
+  { id: 'full', label: 'Full Plate', perPerson: 1, chipsPer: 4 },
+  { id: 'feast', label: 'Feast Mode', perPerson: 1.5, chipsPer: 3 },
 ]
 const level = computed(() => LEVELS.find((l) => l.id === hunger.value))
 const spread = computed(() => {

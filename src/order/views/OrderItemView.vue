@@ -8,6 +8,7 @@ import { useBagSheet } from '@/order/useBagSheet'
 import { useToast } from '@/composables/useToast'
 import BuildCard from '@/order/components/BuildCard.vue'
 import MealNameDialog from '@/order/components/MealNameDialog.vue'
+import QtyStepper from '@/order/components/QtyStepper.vue'
 
 // Any menu item with choices that doesn't have its own flow (drinks like Jarritos and shakes, dips,
 // tacos, birria, the tostada...). Same look as the builder / family kit pages: photo hero,
@@ -107,11 +108,16 @@ async function finish(name) {
       <p v-if="atCap(g)" class="sec__hint">That's the limit. Tap one to swap it out.</p>
     </section>
 
+    <section v-if="item.category === 'beverages'" class="sec" aria-labelledby="h-qty">
+      <h2 id="h-qty" class="sec__t">How many?</h2>
+      <QtyStepper :model-value="draft.qty" :label="item.name" @update:model-value="order.setQty($event)" />
+    </section>
+
     <div class="mbar">
       <div class="mbar__in">
         <div class="mbar__meal">
           <span class="mbar__k">Your order</span>
-          <span class="mbar__name">{{ item.name }}<template v-if="choice"> · {{ choice }}</template> · {{ cents(total) }}</span>
+          <span class="mbar__name"><template v-if="draft.qty > 1">{{ draft.qty }} × </template>{{ item.name }}<template v-if="choice"> · {{ choice }}</template> · {{ cents(total) }}</span>
         </div>
         <button type="button" class="mbar__add" @click="add">{{ draft.editId ? 'Update' : 'Add to bag' }}</button>
       </div>
