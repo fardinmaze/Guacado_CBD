@@ -52,11 +52,11 @@ const eta = computed(() => asapMinutes(12, 0))
   <div v-else-if="!lines.length" class="empty">
     <h1 class="t">Your bag is empty</h1>
     <p>Add something from the menu, then come back to check out.</p>
-    <BaseButton variant="lime" :to="`/order/${store.slug}`">BACK TO MENU</BaseButton>
+    <BaseButton variant="lime" to="/menu">BACK TO MENU</BaseButton>
   </div>
 
   <form v-else class="co" novalidate @submit.prevent>
-    <RouterLink class="back" :to="`/order/${store.slug}`"><span aria-hidden="true">←</span> Menu</RouterLink>
+    <RouterLink class="back" to="/menu"><span aria-hidden="true">←</span> Menu</RouterLink>
     <h1 class="t">Checkout</h1>
 
     <section class="card" aria-labelledby="c-pick">

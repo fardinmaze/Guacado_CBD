@@ -1,4 +1,4 @@
-import { categories, findItem, isQuickAdd } from './catalog'
+import { findItem, isQuickAdd } from './catalog'
 
 /**
  * Where to send a guest once a store is known. The marketing site links to `/order?go=<target>`:
@@ -10,8 +10,8 @@ import { categories, findItem, isQuickAdd } from './catalog'
  *                    cat:sides, cat:dips and cat:desserts go there too
  *   catering:<item>[:people] -> catering event details for that package (e.g. catering:office-lunch:20)
  *   item:<slug>      -> that item's options page (items with no choices fall back to their category)
- *   cat:<slug>       -> the menu, scrolled to that category
- * Anything unknown lands on the store menu. Returns a vue-router location.
+ *   cat:<slug>       -> the menu page (categories without a shelf page)
+ * Anything unknown lands on the menu page. Returns a vue-router location.
  */
 // Menu shelves with their own photo page (OrderShelfView).
 const SHELF = { drinks: 'drinks', sides: 'sides', desserts: 'desserts', 'cat:beverages': 'drinks', 'cat:sides': 'sides', 'cat:dips': 'sides', 'cat:desserts': 'desserts' }
@@ -19,8 +19,9 @@ const SHELF_OF = { beverages: 'drinks', sides: 'sides', dips: 'sides', desserts:
 
 export function goPath(storeSlug, go) {
   const base = `/order/${storeSlug}`
+  const menu = { path: '/menu' }
   const target = Array.isArray(go) ? go[0] : go
-  if (typeof target !== 'string') return { path: base }
+  if (typeof target !== 'string') return menu
 
   if (target === 'build') return { path: `${base}/build` }
   if (/^build:[a-z-]+$/.test(target)) return { path: `${base}/build`, query: { base: target.slice(6) } }
@@ -34,16 +35,15 @@ export function goPath(storeSlug, go) {
 
   if (target.startsWith('item:')) {
     const item = findItem(target.slice(5))
-    if (!item) return { path: base }
+    if (!item) return menu
     if (SHELF_OF[item.category]) return { path: `${base}/${SHELF_OF[item.category]}` }
-    if (isQuickAdd(item)) return { path: base, hash: `#cat-${item.category}` }
+    if (isQuickAdd(item)) return menu
     return { path: `${base}/item/${item.slug}` }
   }
 
   if (target.startsWith('cat:')) {
-    const slug = target.slice(4)
-    return categories.some((c) => c.slug === slug) ? { path: base, hash: `#cat-${slug}` } : { path: base }
+    return menu
   }
 
-  return { path: base }
+  return menu
 }

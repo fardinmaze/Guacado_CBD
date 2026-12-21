@@ -8,6 +8,7 @@ import { useBagSheet } from '@/order/useBagSheet'
 import { useToast } from '@/composables/useToast'
 import BuildCard from '@/order/components/BuildCard.vue'
 import MealNameDialog from '@/order/components/MealNameDialog.vue'
+import ChoiceChips from '@/order/components/ChoiceChips.vue'
 
 // Family meals, following chipotle.com/order/build/family-meals:
 // 1. /order/:store/family — "PICK YOUR FAMILY MEALS": one tall card per kit (photo, serves 4–6,
@@ -109,16 +110,26 @@ const ADDONS = [
     image: a.image ?? item.image,
     cal: (a.size ? item.calMax : item.calMin) ?? null, // the board's range runs 4 oz -> 8 oz
     cents: size ? size.priceCents : item.basePriceCents,
+    choice: size ? null : item.groups[0] ?? null, // side cups: which chicken or beef
     selections: size ? { size: [{ name: a.size, level: 'regular' }] } : {},
   }
 })
-const extraPicked = (slug) => (draft.value?.extras ?? []).some((x) => (x.slug ?? x) === slug)
+const extraOf = (slug) => (draft.value?.extras ?? []).find((x) => (x.slug ?? x) === slug)
+const extraPicked = (slug) => !!extraOf(slug)
+const choiceOf = (a) => extraOf(a.slug)?.selections?.[a.choice.key]?.[0]?.name ?? ''
+const needsChoice = (a) => !!a.choice && extraPicked(a.slug) && !choiceOf(a)
+const addonImage = (a) => a.choice?.options.find((o) => o.name === choiceOf(a))?.image ?? a.image
 
 const mealName = computed(() => (kit.value ? `${kit.value.name} - ${picksOf('kitProteins').map((p) => p.name).join(' & ') || 'choose 2 proteins'}` : ''))
 function addCustom() {
   if (errors.value.length) {
     showErrors.value = true
     document.getElementById('sec-kitProteins')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    return
+  }
+  if (ADDONS.some(needsChoice)) {
+    showErrors.value = true
+    document.getElementById('sec-addons')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
     return
   }
   pending.value = null
@@ -137,7 +148,7 @@ async function confirmName(name) {
   naming.value = false
   pending.value = null
   toast.show(wasEdit ? 'Meal updated' : 'Added to your bag')
-  await router.push(`/order/${props.store}`)
+  await router.push('/menu')
   bag.show()
 }
 </script>
@@ -215,18 +226,27 @@ async function confirmName(name) {
       <section id="sec-addons" class="sec" aria-labelledby="h-addons">
         <h2 id="h-addons" class="sec__t">Add-ons</h2>
         <p class="sec__sub">Added to your bag on their own.</p>
+        <p v-if="showErrors && ADDONS.some(needsChoice)" class="sec__err" role="alert">{{ ADDONS.find(needsChoice).choice.name }} for your side cup.</p>
         <ul class="grid">
           <BuildCard
             v-for="a in ADDONS"
             :key="a.slug"
             :name="a.name"
-            :image="a.image"
+            :image="addonImage(a)"
             :note="a.note"
             :cal="a.cal"
             :price="cents(a.cents)"
             :picked="extraPicked(a.slug)"
             @pick="order.toggleExtra(a.slug, a.selections)"
-          />
+          >
+            <ChoiceChips
+              v-if="a.choice && extraPicked(a.slug)"
+              :label="`${a.name}: ${a.choice.name.toLowerCase()}`"
+              :options="a.choice.options"
+              :model-value="choiceOf(a)"
+              @update:model-value="order.setExtraChoice(a.slug, a.choice.key, $event)"
+            />
+          </BuildCard>
         </ul>
       </section>
 

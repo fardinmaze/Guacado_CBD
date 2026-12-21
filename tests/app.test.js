@@ -98,7 +98,7 @@ describe('App smoke test', () => {
     expect(box().querySelector('.lp__addr b').textContent).toBe('5119-A Avenue U') // nearest ZIP first
     box().querySelector('.lp__go').click()
     await flushPromises()
-    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/order/brooklyn-5119-a-avenue-u'))
+    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/menu'))
     expect(document.querySelector('.lp__box')).toBeNull()
     wrapper.unmount()
   })

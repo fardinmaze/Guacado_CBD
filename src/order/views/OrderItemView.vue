@@ -65,7 +65,7 @@ async function finish(name) {
   order.commitDraft()
   naming.value = false
   toast.show(wasEdit ? 'Updated' : `${item.value.name} added`)
-  await router.push(`/order/${props.store}`)
+  await router.push('/menu')
   bag.show()
 }
 </script>

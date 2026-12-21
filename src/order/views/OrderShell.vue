@@ -2,7 +2,6 @@
 import { useRoute } from 'vue-router'
 import { advisory } from '@/order/lib/catalog'
 import OrderHeader from '@/order/components/OrderHeader.vue'
-import BagSheet from '@/order/components/BagSheet.vue'
 
 // Frame for every /order page: its own slim header (the marketing header and footer are hidden).
 // Routes with meta.wide (the builder's card grid) get a wider column.
@@ -16,7 +15,6 @@ const route = useRoute()
       <RouterView />
       <p class="shell__adv">{{ advisory }}</p>
     </main>
-    <BagSheet />
   </div>
 </template>
 

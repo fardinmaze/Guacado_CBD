@@ -9,6 +9,7 @@ import { useToast } from '@/composables/useToast'
 import BuildCard from '@/order/components/BuildCard.vue'
 import MealNameDialog from '@/order/components/MealNameDialog.vue'
 import QtyStepper from '@/order/components/QtyStepper.vue'
+import ChoiceChips from '@/order/components/ChoiceChips.vue'
 
 // Build your own, laid out like chipotle.com/order/build/burrito-bowl.
 // 1. Choose a base (Bowl, Burrito...). Once chosen it is kept in the URL (?base=burrito) and the
@@ -44,11 +45,14 @@ const extraItems = (s) => s.extras.map(findItem).filter((i) => i?.image)
 const extraOf = (slug) => (draft.value?.extras ?? []).find((x) => (x.slug ?? x) === slug)
 const extraPicked = (slug) => !!extraOf(slug)
 const extraQty = (slug) => extraOf(slug)?.qty ?? 1
-// Extras with a choice (Jarritos flavor): the choice shows as chips under the picked card.
+// Extras with a choice (Jarritos flavor, kind of chicken or beef): chips under the picked card.
 const choiceGroup = (x) => x.groups?.[0] ?? null
 const choiceOf = (x) => extraOf(x.slug)?.selections?.[choiceGroup(x)?.key]?.[0]?.name ?? ''
 const needsChoice = (x) => !!choiceGroup(x) && extraPicked(x.slug) && !choiceOf(x)
-const extraNote = (x) => (choiceGroup(x) ? (extraPicked(x.slug) ? choiceOf(x) || 'Choose a flavor' : `${choiceGroup(x).options.length} flavors`) : '')
+const extraNote = (x) => (choiceGroup(x) ? (extraPicked(x.slug) ? choiceOf(x) || choiceGroup(x).name : `${choiceGroup(x).options.length} ${choiceGroup(x).key === 'flavor' ? 'flavors' : 'kinds'}`) : '')
+// The card shows the photo of the picked kind.
+const extraImage = (x) => choiceGroup(x)?.options.find((o) => o.name === choiceOf(x))?.image ?? x.image
+const choiceError = (x) => (choiceGroup(x).key === 'flavor' ? 'Choose a flavor for your drink.' : `${choiceGroup(x).name} for your side cup.`)
 
 const editLine = computed(() => order.state.lines.find((l) => l.id === route.query.edit) ?? null)
 watch(
@@ -130,7 +134,7 @@ const errors = computed(() => validate(item, sel.value))
 const showErrors = ref(false)
 const errorFor = (key) => errors.value.find((e) => e.group === key)?.message ?? ''
 const sectionError = (s) =>
-  s.extras ? (extraItems(s).some(needsChoice) ? 'Choose a flavor for your drink.' : '') : (s.groups.map(errorFor).find(Boolean) ?? '')
+  s.extras ? extraItems(s).filter(needsChoice).map(choiceError)[0] ?? '' : (s.groups.map(errorFor).find(Boolean) ?? '')
 const done = (s) => (s.extras ? s.extras.some(extraPicked) : !sectionError(s) && s.groups.some((k) => picksOf(k).length))
 const ready = computed(() => picksOf('protein').length > 0)
 const mealName = computed(() => draft.value?.label?.trim() || [proteinNames.value.join(' & '), base.value.name].filter(Boolean).join(' '))
@@ -202,7 +206,7 @@ async function confirmName(name) {
   order.commitDraft()
   naming.value = false
   toast.show(wasEdit ? 'Meal updated' : 'Added to your bag')
-  await router.push(`/order/${props.store}`)
+  await router.push('/menu')
   bag.show()
 }
 </script>
@@ -330,7 +334,7 @@ async function confirmName(name) {
             v-for="x in extraItems(s)"
             :key="x.slug"
             :name="x.name"
-            :image="x.image"
+            :image="extraImage(x)"
             :tag="x.tag"
             :note="extraNote(x)"
             :cal="x.calMin ?? null"
@@ -338,19 +342,13 @@ async function confirmName(name) {
             :picked="extraPicked(x.slug)"
             @pick="order.toggleExtra(x.slug)"
           >
-            <div v-if="choiceGroup(x) && extraPicked(x.slug)" class="chips" role="radiogroup" :aria-label="`${x.name} flavor`">
-              <button
-                v-for="o in choiceGroup(x).options"
-                :key="o.name"
-                type="button"
-                role="radio"
-                class="chip"
-                :aria-checked="choiceOf(x) === o.name"
-                @click="order.setExtraChoice(x.slug, choiceGroup(x).key, o.name)"
-              >
-                {{ o.name }}
-              </button>
-            </div>
+            <ChoiceChips
+              v-if="choiceGroup(x) && extraPicked(x.slug)"
+              :label="`${x.name}: ${choiceGroup(x).name.toLowerCase()}`"
+              :options="choiceGroup(x).options"
+              :model-value="choiceOf(x)"
+              @update:model-value="order.setExtraChoice(x.slug, choiceGroup(x).key, $event)"
+            />
             <template v-if="s.key === 'drinks' && extraPicked(x.slug)" #side>
               <QtyStepper small :model-value="extraQty(x.slug)" :label="x.name" @update:model-value="order.setExtraQty(x.slug, $event)" />
             </template>
@@ -426,12 +424,6 @@ async function confirmName(name) {
 .mbar__add:hover { background: var(--guac); }
 .mbar__add:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 @media (max-width: 520px) { .mbar__k { display: none; } .mbar__add { padding: 0 18px; font-size: 16px; } }
-/* Flavor chips under a picked drink card */
-.chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 0 2px; }
-.chip { min-height: 36px; padding: 0 12px; border: 1.5px solid #c8bfb0; border-radius: 999px; background: #fff; color: var(--ink); font: 700 13px/1 var(--f-body); cursor: pointer; }
-.chip:hover { border-color: var(--ink); }
-.chip[aria-checked='true'] { background: var(--guac); border-color: var(--guac); color: #fff; }
-.chip:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) { .tag { transition: none; } }
 </style>

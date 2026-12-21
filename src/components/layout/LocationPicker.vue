@@ -8,7 +8,7 @@ import { site } from '@/data/site'
 
 // Location picker modal, like chipotle.com's "Pickup from": Pickup / Delivery tabs, a City, State
 // or ZIP search that lists nearby restaurants, and a map of the highlighted one. Choosing a
-// restaurant remembers it and opens its order menu, so every order starts with a location.
+// restaurant remembers it and opens the menu, so every order starts with a location.
 // Delivery goes through our online ordering partner. The map is a Google Maps embed of the store
 // address only; what the guest types is never sent anywhere.
 const { open, tab, hide } = useLocationPicker()
@@ -38,7 +38,7 @@ const mapSrc = computed(() => {
 function choose(s) {
   if (!s.open || !order.chooseStore(s.slug)) return
   hide()
-  router.push(`/order/${s.slug}`)
+  router.push('/menu')
 }
 
 function onKey(e) {

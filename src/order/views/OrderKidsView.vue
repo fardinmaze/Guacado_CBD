@@ -111,7 +111,7 @@ async function confirmName(name) {
   naming.value = false
   pending.value = null
   toast.show(wasEdit ? 'Meal updated' : 'Added to your bag')
-  await router.push(`/order/${props.store}`)
+  await router.push('/menu')
   bag.show()
 }
 </script>

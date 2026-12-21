@@ -1255,7 +1255,45 @@
           "calMin": 180,
           "calMax": 180,
           "image": "/media/sides/side-cup-chicken.webp",
-          "groups": [],
+          "groups": [
+            {
+              "key": "chicken",
+              "name": "Choose your chicken",
+              "minSelect": 1,
+              "maxSelect": 1,
+              "allowLevels": false,
+              "setsPrice": false,
+              "sort": 0,
+              "autoPick": false,
+              "options": [
+                {
+                  "name": "Grill Chicken",
+                  "priceCents": 0,
+                  "sort": 0,
+                  "image": "/media/build/protein-grill-chicken.webp"
+                },
+                {
+                  "name": "Honey Chipotle",
+                  "priceCents": 0,
+                  "sort": 1,
+                  "image": "/media/build/protein-honey-chipotle.webp",
+                  "tag": "Best Seller"
+                },
+                {
+                  "name": "Jerk Chicken",
+                  "priceCents": 0,
+                  "sort": 2,
+                  "image": "/media/build/protein-jerk-chicken.webp"
+                },
+                {
+                  "name": "Shredded Chicken",
+                  "priceCents": 0,
+                  "sort": 3,
+                  "image": "/media/build/protein-shredded-chicken.webp"
+                }
+              ]
+            }
+          ],
           "sort": 5,
           "note": "SAMPLE price ($2.95, the boards' extra-protein serving) and calories: owner to confirm"
         },
@@ -1267,7 +1305,38 @@
           "calMin": 150,
           "calMax": 150,
           "image": "/media/sides/side-cup-beef.webp",
-          "groups": [],
+          "groups": [
+            {
+              "key": "beef",
+              "name": "Choose your beef",
+              "minSelect": 1,
+              "maxSelect": 1,
+              "allowLevels": false,
+              "setsPrice": false,
+              "sort": 0,
+              "autoPick": false,
+              "options": [
+                {
+                  "name": "Grilled Steak",
+                  "priceCents": 0,
+                  "sort": 0,
+                  "image": "/media/build/protein-grilled-steak.webp"
+                },
+                {
+                  "name": "Ground Beef",
+                  "priceCents": 0,
+                  "sort": 1,
+                  "image": "/media/build/protein-ground-beef.webp"
+                },
+                {
+                  "name": "Beef Barbacoa",
+                  "priceCents": 0,
+                  "sort": 2,
+                  "image": "/media/build/protein-beef-barbacoa.webp"
+                }
+              ]
+            }
+          ],
           "sort": 6,
           "note": "SAMPLE price ($2.95, the boards' extra-protein serving) and calories: owner to confirm"
         }

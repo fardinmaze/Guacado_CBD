@@ -7,6 +7,7 @@ import AppLink from '@/components/ui/AppLink.vue'
 import MobileDrawer from './MobileDrawer.vue'
 import { useLocationPicker } from '@/composables/useLocationPicker'
 import { useOrder } from '@/order/useOrder'
+import { useBagSheet } from '@/order/useBagSheet'
 
 // Chipotle-style bar: logo and text nav on the left; location, order and bag on the right.
 const open = ref(false)
@@ -17,6 +18,7 @@ const links = headerNav.map((label) => nav.find((n) => n.label === label))
 // Every order starts by choosing a restaurant (chipotle.com's "Pickup from").
 const picker = useLocationPicker()
 const order = useOrder()
+const bag = useBagSheet()
 
 function close() {
   open.value = false
@@ -56,9 +58,10 @@ watch(() => route.fullPath, () => (open.value = false))
           <span class="pf"><small>Pickup from</small><span>{{ order.store.value ? order.store.value.address : 'Choose a location' }}</span></span>
         </button>
         <button type="button" class="act act--order" @click="picker.show()">Order pickup</button>
-        <RouterLink v-if="order.store.value" :to="`/order/${order.store.value.slug}`" class="act act--bag" aria-label="Your order">
+        <button v-if="order.store.value || order.count.value" type="button" class="act act--bag" :aria-label="`Open bag, ${order.count.value} item${order.count.value === 1 ? '' : 's'}`" @click="bag.show()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8z" /><path d="M9 10V7a3 3 0 0 1 6 0v3" /></svg>
-        </RouterLink>
+          <span v-if="order.count.value" class="act__n" aria-hidden="true">{{ order.count.value }}</span>
+        </button>
         <button v-else type="button" class="act act--bag" aria-label="Start an order" @click="picker.show()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8z" /><path d="M9 10V7a3 3 0 0 1 6 0v3" /></svg>
         </button>
@@ -77,6 +80,8 @@ watch(() => route.fullPath, () => (open.value = false))
   box-shadow: 0 2px 6px rgba(20, 35, 27, 0.14);
 }
 .hdr__in { display: flex; align-items: center; gap: 12px; height: var(--header-h); padding: 0 clamp(16px, 2.2vw, 36px); }
+.act--bag { position: relative; }
+.act__n { position: absolute; top: 0; right: 0; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: var(--guac); color: #fff; font: 800 11px/18px var(--f-body); text-align: center; }
 .hdr__logo img { width: clamp(118px, 12vw, 150px); height: auto; }
 .nav { display: none; gap: 30px; margin-left: 28px; }
 .nav a {

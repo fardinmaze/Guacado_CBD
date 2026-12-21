@@ -133,7 +133,7 @@ async function confirmName(name) {
   order.commitDraft()
   naming.value = false
   toast.show(wasEdit ? 'Catering order updated' : 'Added to your bag')
-  await router.push(`/order/${props.store}`)
+  await router.push('/menu')
   bag.show()
 }
 </script>

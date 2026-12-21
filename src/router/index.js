@@ -36,7 +36,8 @@ export const routes = [
         },
       },
       { path: 'checkout', name: 'order-checkout', component: () => import('@/order/views/OrderCheckoutView.vue'), meta: { title: `Checkout · ${BRAND}` } },
-      { path: ':store', name: 'order-menu', component: () => import('@/order/views/OrderMenuView.vue'), props: true, meta: { title: `Order · ${BRAND}` } },
+      // A store link (e.g. "Order pickup" on the locations page) remembers the store, then shows the menu.
+      { path: ':store', name: 'order-store', component: { render: () => null }, beforeEnter: () => ({ path: '/menu', replace: true }) },
       { path: ':store/build', name: 'order-build', component: () => import('@/order/views/OrderBuilderView.vue'), props: true, meta: { title: `Build your own · ${BRAND}`, wide: true } },
       { path: ':store/family', name: 'order-family', component: () => import('@/order/views/OrderFamilyView.vue'), props: true, meta: { title: `Family meals · ${BRAND}`, wide: true } },
       { path: ':store/family/:slug', name: 'order-family-kit', component: () => import('@/order/views/OrderFamilyView.vue'), props: true, meta: { title: `Build your family meal · ${BRAND}`, wide: true } },

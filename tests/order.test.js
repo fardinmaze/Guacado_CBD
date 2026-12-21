@@ -249,7 +249,7 @@ describe('ordering flow in the app', () => {
     wrapper.unmount()
   })
 
-  it('location picker: search, coming soon is not selectable, choosing opens the menu', async () => {
+  it('location picker: search, coming soon is not selectable, choosing opens the menu page', async () => {
     const { wrapper, router } = await mountAt('/order')
     expect(wrapper.findAll('.row')).toHaveLength(23)
     await wrapper.find('input[type=search]').setValue('1884')
@@ -257,10 +257,14 @@ describe('ordering flow in the app', () => {
     expect(row.attributes('disabled')).toBeDefined()
     await wrapper.find('input[type=search]').setValue('Avenue U')
     await wrapper.find('.row').trigger('click')
-    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/order/brooklyn-5119-a-avenue-u'))
-    await flushPromises()
-    expect(wrapper.text()).toContain('Build your own!')
-    expect(wrapper.text()).not.toMatch(/\$\d/) // no prices until checkout
+    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/menu'))
+    wrapper.unmount()
+  })
+
+  it('a store link remembers the store and opens the menu page', async () => {
+    const { wrapper, router } = await mountAt('/order/brooklyn-5119-a-avenue-u')
+    expect(router.currentRoute.value.path).toBe('/menu')
+    expect(useOrder().state.storeSlug).toBe('brooklyn-5119-a-avenue-u')
     wrapper.unmount()
   })
 
@@ -273,7 +277,7 @@ describe('ordering flow in the app', () => {
   it('remembers the store: /order skips the picker', async () => {
     useOrder().chooseStore('brooklyn-2006-cropsey-avenue')
     const { wrapper, router } = await mountAt('/order')
-    expect(router.currentRoute.value.path).toBe('/order/brooklyn-2006-cropsey-avenue')
+    expect(router.currentRoute.value.path).toBe('/menu')
     wrapper.unmount()
   })
 
@@ -327,7 +331,7 @@ describe('ordering flow in the app', () => {
     input.dispatchEvent(new Event('input'))
     dialog().querySelector('.nm__ok').click()
     await flushPromises()
-    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/order/brooklyn-5119-a-avenue-u'))
+    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/menu'))
     await flushPromises()
     expect(useOrder().subtotal.value).toBe(1590)
     expect(useOrder().state.lines[0].label).toBe('Sara')
@@ -394,6 +398,7 @@ describe('ordering flow in the app', () => {
     const { wrapper } = await mountAt(`${B}?base=bowl`)
     await click(wrapper, 'Grill Chicken', '.bc__btn')
     await click(wrapper, 'Side Cup of Beef', '.bc__btn')
+    await click(wrapper, 'Beef Barbacoa', '#sec-sides .chip')
     await click(wrapper, 'Water', '.bc__btn')
     await click(wrapper, 'Churros', '.bc__btn')
     expect(wrapper.find('.tag[data-key=drinks]').classes()).toContain('done')
@@ -419,6 +424,26 @@ describe('ordering flow in the app', () => {
     expect(useOrder().state.lines.slice(1)).toMatchObject([
       { itemSlug: 'mexican-soda', qty: 2 },
       { itemSlug: 'organic-tractor-tea', qty: 3 },
+    ])
+    wrapper.unmount()
+  })
+
+  it('side cups ask which chicken or beef, and the bag keeps the choice', async () => {
+    const { wrapper } = await mountAt(`${B}?base=bowl`)
+    await click(wrapper, 'Grill Chicken', '#sec-protein .bc__btn')
+    await click(wrapper, 'Side Cup of Chicken', '.bc__btn')
+    await click(wrapper, 'Side Cup of Beef', '.bc__btn')
+    const chips = wrapper.findAll('#sec-sides .chip').map((c) => c.text())
+    expect(chips).toEqual(['Grill Chicken', 'Honey Chipotle', 'Jerk Chicken', 'Shredded Chicken', 'Grilled Steak', 'Ground Beef', 'Beef Barbacoa'])
+    await click(wrapper, 'Add to bag', '.mbar__add')
+    expect(document.querySelector('.nm__box')).toBeNull()
+    expect(wrapper.find('#sec-sides .sec__err').text()).toBe('Choose your chicken for your side cup.')
+    await click(wrapper, 'Jerk Chicken', '#sec-sides .chip')
+    await click(wrapper, 'Ground Beef', '#sec-sides .chip')
+    useOrder().commitDraft()
+    expect(useOrder().state.lines.slice(1)).toMatchObject([
+      { itemSlug: 'side-cup-chicken', selections: { chicken: pick('Jerk Chicken') } },
+      { itemSlug: 'side-cup-beef', selections: { beef: pick('Ground Beef') } },
     ])
     wrapper.unmount()
   })
@@ -502,7 +527,7 @@ describe('ordering flow in the app', () => {
     expect(taco.find('.kc__custom').attributes('href')).toBe(`${F}/taco-kit`)
     await taco.find('.kc__add').trigger('click')
     await nameAndConfirm('Team')
-    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/order/brooklyn-5119-a-avenue-u'))
+    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/menu'))
     const [line] = useOrder().state.lines
     expect(line).toMatchObject({ itemSlug: 'taco-kit', label: 'Team' })
     expect(line.selections.kitProteins.map((p) => p.name)).toEqual(['Grill Chicken', 'Grilled Steak'])
@@ -597,9 +622,6 @@ describe('ordering flow in the app', () => {
     const a = await mountAt('/order?go=kids')
     expect(a.router.currentRoute.value.path).toBe(K)
     a.wrapper.unmount()
-    const b = await mountAt('/order/brooklyn-5119-a-avenue-u')
-    expect(b.wrapper.find('[aria-label="Choose options for Kids Create Your Own"]').attributes('href')).toBe(`${K}/kids-create-your-own`)
-    b.wrapper.unmount()
   })
 
   it('kids meal: ADD TO BAG on the Create Your Own card adds the meal it describes', async () => {
@@ -616,7 +638,7 @@ describe('ordering flow in the app', () => {
     const { wrapper, router } = await mountAt(K)
     await wrapper.findAll('.kc')[1].find('.kc__add').trigger('click')
     await nameAndConfirm('Ava')
-    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/order/brooklyn-5119-a-avenue-u'))
+    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/menu'))
     const [line] = useOrder().state.lines
     expect(line).toMatchObject({ itemSlug: 'kids-cheese-quesadilla', label: 'Ava' })
     expect(line.selections.drink).toEqual(pick('Organic Milk'))
@@ -710,7 +732,7 @@ describe('ordering flow in the app', () => {
     expect(wrapper.find('.sec__err').exists()).toBe(true)
     await click(wrapper, 'Mango', '.bc__btn')
     await click(wrapper, 'Add to bag', '.mbar__add') // drinks skip the name step
-    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/order/brooklyn-5119-a-avenue-u'))
+    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/menu'))
     expect(useOrder().state.lines[0]).toMatchObject({ itemSlug: 'bottle-drink', selections: { flavor: pick('Mango') } })
     wrapper.unmount()
   })
@@ -768,22 +790,19 @@ describe('ordering flow in the app', () => {
     }
   })
 
-  it('family meals: deep link go=family and the order menu send kits to the family pages', async () => {
+  it('family meals: deep link go=family opens the family pages', async () => {
     useOrder().chooseStore('brooklyn-5119-a-avenue-u')
     const a = await mountAt('/order?go=family')
     expect(a.router.currentRoute.value.path).toBe(F)
     a.wrapper.unmount()
-    const b = await mountAt('/order/brooklyn-5119-a-avenue-u')
-    expect(b.wrapper.find('[aria-label="Choose options for Taco Kit"]').attributes('href')).toBe(`${F}/taco-kit`)
-    b.wrapper.unmount()
   })
 
-  it('quick add, bag sheet and checkout (payment stays off)', async () => {
-    const { wrapper, router } = await mountAt('/order/brooklyn-5119-a-avenue-u')
-    await wrapper.find('[aria-label="Add Chips to bag"]').trigger('click')
-    expect(wrapper.find('.bar__total').exists()).toBe(false)
-    expect(wrapper.find('.bar__cap').text()).toContain('1 in your bag')
-    await click(wrapper, 'VIEW BAG')
+  it('header bag opens the bag sheet on the menu page; checkout (payment stays off)', async () => {
+    useOrder().chooseStore('brooklyn-5119-a-avenue-u')
+    useOrder().quickAdd('chips')
+    const { wrapper, router } = await mountAt('/menu')
+    await wrapper.find('[aria-label="Open bag, 1 item"]').trigger('click')
+    await flushPromises()
     const sheet = document.querySelector('[role=dialog]')
     expect(sheet.textContent).toContain('Chips')
     expect(sheet.querySelector('.line__total').textContent).toBe('$2.95')
