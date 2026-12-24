@@ -17,7 +17,7 @@ const slug = computed(() => stores.find((s) => s.address === props.location.addr
       <span>{{ cityLine(location) }}</span>
     </div>
     <span v-if="location.soon" class="soon">Coming soon</span>
-    <span v-else class="open">Open daily, 10:30am to 3am</span>
+    <span v-else class="open">Open daily, 10am to 4am</span>
     <div class="loc__actions">
       <RouterLink v-if="!location.soon && slug" :to="`/order/${slug}`" class="order">Order pickup</RouterLink>
       <a :href="mapsUrl(location)" target="_blank" rel="noopener" class="dir">

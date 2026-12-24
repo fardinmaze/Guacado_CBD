@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { calLabel, findItem } from '@/order/lib/catalog'
 import { useBagSheet } from '@/order/useBagSheet'
-import { EXTRA_PROTEIN_CENTS, cents, hasExtraProtein, isHalf, validate } from '@/order/lib/pricing'
+import { EXTRA_PROTEIN_CENTS, cents, groupApplies, hasExtraProtein, isHalf, validate } from '@/order/lib/pricing'
 import { useOrder } from '@/order/useOrder'
 import { useToast } from '@/composables/useToast'
 import BuildCard from '@/order/components/BuildCard.vue'
@@ -29,18 +29,17 @@ const toast = useToast()
 
 const SLUG = 'build-your-own'
 const item = findItem(SLUG)
-const SECTIONS = [
+const ALL_SECTIONS = [
   { key: 'protein', label: 'Protein', groups: ['protein'], title: 'Protein or veggie', sub: 'Choose up to two.' },
   { key: 'rice', label: 'Rice', groups: ['rice'], title: 'Rice', sub: 'Choose up to two.' },
   { key: 'beans', label: 'Beans', groups: ['beans'], title: 'Beans', sub: 'Choose up to two.' },
   { key: 'toppings', label: 'Toppings', groups: ['addons', 'toppings'], title: 'Top things off', sub: '' },
   { key: 'sauce', label: 'Sauce', groups: ['sauce'], title: 'Homemade sauce', sub: 'Choose up to two.' },
+  { key: 'options', label: 'Options', groups: ['options'], title: 'Options', sub: '' },
   { key: 'sides', label: 'Side cups', groups: [], extras: ['side-cup-chicken', 'side-cup-beef'], title: 'Cups of chicken or beef', sub: 'Added to your bag on their own.' },
   { key: 'drinks', label: 'Drinks', groups: [], extras: ['bottle-drink', 'mexican-soda', 'can-soda', 'organic-tractor-tea', 'organic-lemonade', 'organic-tractor-mango-peach', 'organic-tractor-strawberry-dragon-fruit', 'red-bull', 'organic-milk-chocolate', 'water'], title: 'Drinks', sub: '' },
   { key: 'desserts', label: 'Desserts', groups: [], extras: ['churros', 'oreo-churros', 'tres-leches-cake', 'plantains'], title: 'Desserts', sub: '' },
 ]
-const PORTIONS = SECTIONS.filter((s) => s.groups.length)
-const EXTRAS = SECTIONS.filter((s) => s.extras)
 const extraItems = (s) => s.extras.map(findItem).filter((i) => i?.image)
 const extraOf = (slug) => (draft.value?.extras ?? []).find((x) => (x.slug ?? x) === slug)
 const extraPicked = (slug) => !!extraOf(slug)
@@ -68,7 +67,11 @@ const picksOf = (key) => sel.value[key] ?? []
 const isPicked = (key, name) => picksOf(key).some((p) => p.name === name)
 const levelOf = (key, name) => picksOf(key).find((p) => p.name === name)?.level ?? 'regular'
 const atCap = (key) => groupOf(key).maxSelect > 1 && picksOf(key).length >= groupOf(key).maxSelect
-const cardsOf = (key) => groupOf(key).options.filter((o) => o.image) // Extra Protein = the Double card
+const cardsOf = (key) => groupOf(key).options.filter((o) => o.image || key === 'options') // Extra Protein = the Double card
+// A portion is only shown while its groups apply: Options is for burritos.
+const SECTIONS = computed(() => ALL_SECTIONS.filter((s) => s.extras || s.groups.every((k) => groupApplies(groupOf(k), sel.value))))
+const PORTIONS = computed(() => SECTIONS.value.filter((s) => s.groups.length))
+const EXTRAS = computed(() => SECTIONS.value.filter((s) => s.extras))
 const priceOf = (key, o) => (o.priceCents ? cents(o.priceCents) : '')
 const LEVELS = [
   { value: 'light', label: 'Light' },
@@ -140,7 +143,7 @@ const ready = computed(() => picksOf('protein').length > 0)
 const mealName = computed(() => draft.value?.label?.trim() || [proteinNames.value.join(' & '), base.value.name].filter(Boolean).join(' '))
 
 // --- Tags: scroll to a portion; the one on screen is highlighted ------------------------------
-const active = ref(SECTIONS[0].key)
+const active = ref(ALL_SECTIONS[0].key)
 const tagsEl = ref(null)
 const el = (key) => document.getElementById(`sec-${key}`)
 let lockUntil = 0
@@ -174,9 +177,9 @@ function watchSections() {
     },
     { rootMargin: '-30% 0px -60% 0px' },
   )
-  SECTIONS.forEach((s) => el(s.key) && spy.observe(el(s.key)))
+  SECTIONS.value.forEach((s) => el(s.key) && spy.observe(el(s.key)))
 }
-watch(baseChosen, async (on) => {
+watch([baseChosen, () => SECTIONS.value.length], async ([on]) => {
   await nextTick()
   if (on) watchSections()
 })
@@ -184,7 +187,7 @@ onMounted(async () => {
   await nextTick()
   if (!baseChosen.value) return
   watchSections()
-  if (SECTIONS.some((s) => s.key === route.query.step)) jump(route.query.step, false)
+  if (SECTIONS.value.some((s) => s.key === route.query.step)) jump(route.query.step, false)
 })
 onBeforeUnmount(() => spy?.disconnect())
 
@@ -192,9 +195,9 @@ onBeforeUnmount(() => spy?.disconnect())
 const naming = ref(false)
 const bag = useBagSheet()
 async function add() {
-  if (errors.value.length || SECTIONS.some((s) => s.extras && sectionError(s))) {
+  if (errors.value.length || SECTIONS.value.some((s) => s.extras && sectionError(s))) {
     showErrors.value = true
-    const first = SECTIONS.find((s) => sectionError(s))
+    const first = SECTIONS.value.find((s) => sectionError(s))
     if (first) jump(first.key)
     return
   }

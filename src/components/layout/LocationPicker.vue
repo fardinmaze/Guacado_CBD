@@ -92,7 +92,7 @@ onBeforeUnmount(() => {
               <li v-for="s in results" :key="s.slug" class="lp__item" :class="{ on: focused?.slug === s.slug }" @mouseenter="focusSlug = s.slug">
                 <button type="button" class="lp__pick" :disabled="!s.open" @click="choose(s)" @focus="focusSlug = s.slug">
                   <span class="lp__addr"><b>{{ s.address }}</b><span>{{ s.city }}, {{ s.state }} {{ s.zip }}</span></span>
-                  <span v-if="s.open" class="lp__open">Open daily · 10:30am–3am</span>
+                  <span v-if="s.open" class="lp__open">Open daily · 10am–4am</span>
                   <span v-else class="lp__soon">Coming soon</span>
                 </button>
                 <button v-if="s.open" type="button" class="lp__go" @click="choose(s)">Order here<span class="sr-only"> at {{ s.address }}</span></button>

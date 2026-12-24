@@ -67,7 +67,7 @@ const FACTS = [
   { big: String(count('sauce')), small: 'homemade sauces' },
   { big: String(count('protein')), small: 'proteins & veggies' },
   { big: String(stats.open), small: `restaurants in ${stats.states} states` },
-  { big: '7', small: 'days a week, 10:30am–3am' },
+  { big: '7', small: 'days a week, 10am–4am' },
 ]
 
 // Hand-lettered headlines (DoodleHeadline): same copy as before, now drawn on when scrolled to.

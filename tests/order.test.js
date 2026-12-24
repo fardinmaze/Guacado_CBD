@@ -116,7 +116,7 @@ describe('selection rules', () => {
     expect(summaryParts(byo, s)).toEqual(['Bowl', 'Grill Chicken', 'Mexican Rice (light)', 'Pinto Beans', 'Pico de Gallo', 'Chipotle Sauce'])
   })
   it('every builder card has a photo and sample calories; the meal adds them up by level', () => {
-    byo.groups.flatMap((g) => g.options).filter((o) => o.name !== 'Extra Protein').forEach((o) => {
+    byo.groups.filter((g) => g.key !== 'options').flatMap((g) => g.options).filter((o) => o.name !== 'Extra Protein').forEach((o) => {
       expect(o.image).toMatch(/^\/media\/build\/.+\.webp$/)
       expect(o.cal).toBeTypeOf('number')
     })
@@ -146,31 +146,51 @@ describe('selection rules', () => {
   })
 })
 
+describe('burrito options', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    __resetOrder()
+  })
+  it('double wrap is kept for a burrito and dropped when the base changes', () => {
+    const o = useOrder()
+    o.openDraft('build-your-own')
+    o.pick('base', 'Burrito')
+    o.pick('options', 'Double Wrap with Tortilla')
+    expect(o.state.draft.selections.options).toEqual(pick('Double Wrap with Tortilla'))
+    o.pick('base', 'Bowl')
+    expect(o.state.draft.selections.options).toEqual([])
+  })
+  it('Burritos by the Box offers it too', () => {
+    const box = findItem('burrito-box')
+    expect(box.groups.find((g) => g.key === 'options').options.map((x) => x.name)).toEqual(['Double Wrap with Tortilla'])
+  })
+})
+
 describe('hours and pickup slots (store time zone)', () => {
-  const avenueU = findStore('brooklyn-5119-a-avenue-u') // 10:30 → 03:00
-  it('open in the afternoon, closes 3am', () => {
+  const avenueU = findStore('brooklyn-5119-a-avenue-u') // 10:00 → 04:00
+  it('open in the afternoon, closes 4am', () => {
     const t = new Date('2026-11-02T20:00:00Z') // 3:00pm EST
-    expect(minutesUntilClose(avenueU, t)).toBe(720)
-    expect(storeStatus(avenueU, t)).toEqual({ state: 'open', label: 'Open · closes 3am' })
+    expect(minutesUntilClose(avenueU, t)).toBe(780)
+    expect(storeStatus(avenueU, t)).toEqual({ state: 'open', label: 'Open · closes 4am' })
   })
   it('still open after midnight (the window belongs to the day it opened)', () => {
     const t = new Date('2026-11-03T06:30:00Z') // 1:30am EST
-    expect(minutesUntilClose(avenueU, t)).toBe(90)
+    expect(minutesUntilClose(avenueU, t)).toBe(150)
     const slots = pickupSlots(avenueU, t)
-    expect(slots.map((s) => s.label)).toEqual(['1:45 AM', '2:00 AM', '2:15 AM', '2:30 AM', '2:45 AM'])
+    expect(slots.map((s) => s.label)).toEqual(['1:45 AM', '2:00 AM', '2:15 AM', '2:30 AM', '2:45 AM', '3:00 AM', '3:15 AM', '3:30 AM', '3:45 AM'])
   })
   it('closed in the morning: slots start 15 min after opening', () => {
     const t = new Date('2026-11-03T11:00:00Z') // 6:00am EST
-    expect(storeStatus(avenueU, t)).toEqual({ state: 'closed', label: 'Closed · opens 10:30am' })
-    expect(pickupSlots(avenueU, t)[0].label).toBe('10:45 AM')
+    expect(storeStatus(avenueU, t)).toEqual({ state: 'closed', label: 'Closed · opens 10am' })
+    expect(pickupSlots(avenueU, t)[0].label).toBe('10:15 AM')
   })
   it('first slot is now + prep, rounded up to the quarter hour', () => {
     const s = pickupSlots(avenueU, new Date('2026-11-02T20:00:00Z'))
     expect(s[0].label).toBe('3:15 PM')
-    expect(s.at(-1).label).toBe('2:45 AM')
+    expect(s.at(-1).label).toBe('3:45 AM')
   })
-  it('clocks going back: 1:30am EDT really has 150 minutes left, not 90', () => {
-    expect(minutesUntilClose(avenueU, new Date('2026-11-01T05:30:00Z'))).toBe(150)
+  it('clocks going back: 1:30am EDT really has 210 minutes left, not 150', () => {
+    expect(minutesUntilClose(avenueU, new Date('2026-11-01T05:30:00Z'))).toBe(210)
   })
   it('Michigan uses Detroit time; coming-soon stores have no slots', () => {
     expect(pickupSlots(findStore('hamtramck-12197-conant-rd'), new Date('2026-11-02T20:00:00Z')).length).toBeGreaterThan(0)
@@ -299,6 +319,14 @@ describe('ordering flow in the app', () => {
     wrapper.unmount()
   })
 
+  it('the Options section shows for a burrito, not for a bowl', async () => {
+    const burrito = await mountAt(`${B}?base=burrito`)
+    expect(burrito.wrapper.find('#sec-options').text()).toContain('Double Wrap with Tortilla')
+    burrito.wrapper.unmount()
+    __resetOrder()
+    const bowl = await mountAt(`${B}?base=bowl`)
+    expect(bowl.wrapper.find('#sec-options').exists()).toBe(false)
+  })
   it('a menu tile can open the builder with its base (go=build:burrito)', async () => {
     useOrder().chooseStore('brooklyn-5119-a-avenue-u')
     const { wrapper, router } = await mountAt('/order?go=build:burrito')

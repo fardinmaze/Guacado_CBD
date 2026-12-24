@@ -89,6 +89,11 @@ export function togglePick(group, picks, name) {
   return [...picks, { name, level: 'regular' }]
 }
 
+/** A group with `onlyFor` applies only while another group has one of the listed picks
+ *  (e.g. double wrap needs the Burrito base). */
+export const groupApplies = (group, sel) =>
+  Object.entries(group.onlyFor ?? {}).every(([key, names]) => (sel[key] ?? []).some((p) => names.includes(p.name)))
+
 export function setLevel(picks, name, level) {
   return picks.map((p) => (p.name === name ? { ...p, level } : p))
 }

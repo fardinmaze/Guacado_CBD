@@ -109,7 +109,7 @@ const picksOf = (key) => sel.value[key] ?? []
 const isPicked = (key, name) => picksOf(key).some((p) => p.name === name)
 const atCap = (g) => g.maxSelect > 1 && picksOf(g.key).length >= g.maxSelect
 const WORD = { 1: 'one', 2: 'two', 3: 'three' }
-const titleOf = (g) => `${g.name} | ${g.minSelect === g.maxSelect ? 'Choose' : 'Up to'} ${WORD[g.maxSelect] ?? g.maxSelect}`
+const titleOf = (g) => `${g.name} | ${g.minSelect === 0 && g.maxSelect === 1 ? 'Optional' : `${g.minSelect === g.maxSelect ? 'Choose' : 'Up to'} ${WORD[g.maxSelect] ?? g.maxSelect}`}`
 const errors = computed(() => (item.value ? validate(item.value, sel.value) : []))
 const showErrors = ref(false)
 const errorFor = (key) => errors.value.find((e) => e.group === key)?.message ?? ''

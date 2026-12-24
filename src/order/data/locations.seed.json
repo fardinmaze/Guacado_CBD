@@ -1,7 +1,7 @@
 {
   "_meta": {
     "source": "guacadomexican.com, Nov 2026",
-    "note": "taxRate null = OWNER TO CONFIRM per store before launch. Hours from site (Mon\u2013Sun 10:30am\u20133am); confirm per store."
+    "note": "taxRate null = OWNER TO CONFIRM per store before launch. Hours from site (Mon\u2013Sun 10am\u20134am); confirm per store."
   },
   "stores": [
     {
@@ -14,8 +14,8 @@
       "status": "OPEN",
       "hours": {
         "daily": {
-          "opensAt": "10:30",
-          "closesAt": "03:00"
+          "opensAt": "10:00",
+          "closesAt": "04:00"
         }
       },
       "taxRate": null
@@ -30,8 +30,8 @@
       "status": "OPEN",
       "hours": {
         "daily": {
-          "opensAt": "10:30",
-          "closesAt": "03:00"
+          "opensAt": "10:00",
+          "closesAt": "04:00"
         }
       },
       "taxRate": null
@@ -46,8 +46,8 @@
       "status": "OPEN",
       "hours": {
         "daily": {
-          "opensAt": "10:30",
-          "closesAt": "03:00"
+          "opensAt": "10:00",
+          "closesAt": "04:00"
         }
       },
       "taxRate": null
@@ -62,8 +62,8 @@
       "status": "COMING_SOON",
       "hours": {
         "daily": {
-          "opensAt": "10:30",
-          "closesAt": "03:00"
+          "opensAt": "10:00",
+          "closesAt": "04:00"
         }
       },
       "taxRate": null
@@ -78,8 +78,8 @@
       "status": "OPEN",
       "hours": {
         "daily": {
-          "opensAt": "10:30",
-          "closesAt": "03:00"
+          "opensAt": "10:00",
+          "closesAt": "04:00"
         }
       },
       "taxRate": null
@@ -94,8 +94,8 @@
       "status": "OPEN",
       "hours": {
         "daily": {
-          "opensAt": "10:30",
-          "closesAt": "03:00"
+          "opensAt": "10:00",
+          "closesAt": "04:00"
         }
       },
       "taxRate": null
@@ -110,8 +110,8 @@
       "status": "OPEN",
       "hours": {
         "daily": {
-          "opensAt": "10:30",
-          "closesAt": "03:00"
+          "opensAt": "10:00",
+          "closesAt": "04:00"
         }
       },
       "taxRate": null
@@ -126,8 +126,8 @@
       "status": "OPEN",
       "hours": {
         "daily": {
-          "opensAt": "10:30",
-          "closesAt": "03:00"
+          "opensAt": "10:00",
+          "closesAt": "04:00"
         }
       },
       "taxRate": null
@@ -142,8 +142,8 @@
       "status": "OPEN",
       "hours": {
         "daily": {
-          "opensAt": "10:30",
-          "closesAt": "03:00"
+          "opensAt": "10:00",
+          "closesAt": "04:00"
         }
       },
       "taxRate": null
@@ -158,8 +158,8 @@
       "status": "OPEN",
       "hours": {
         "daily": {
-          "opensAt": "10:30",
-          "closesAt": "03:00"
+          "opensAt": "10:00",
+          "closesAt": "04:00"
         }
       },
       "taxRate": null
@@ -174,8 +174,8 @@
       "status": "OPEN",
       "hours": {
         "daily": {
-          "opensAt": "10:30",
-          "closesAt": "03:00"
+          "opensAt": "10:00",
+          "closesAt": "04:00"
         }
       },
       "taxRate": null
@@ -190,8 +190,8 @@
       "status": "OPEN",
       "hours": {
         "daily": {
-          "opensAt": "10:30",
-          "closesAt": "03:00"
+          "opensAt": "10:00",
+          "closesAt": "04:00"
         }
       },
       "taxRate": null
@@ -206,8 +206,8 @@
       "status": "OPEN",
       "hours": {
         "daily": {
-          "opensAt": "10:30",
-          "closesAt": "03:00"
+          "opensAt": "10:00",
+          "closesAt": "04:00"
         }
       },
       "taxRate": null
@@ -222,8 +222,8 @@
       "status": "OPEN",
       "hours": {
         "daily": {
-          "opensAt": "10:30",
-          "closesAt": "03:00"
+          "opensAt": "10:00",
+          "closesAt": "04:00"
         }
       },
       "taxRate": null
@@ -238,8 +238,8 @@
       "status": "OPEN",
       "hours": {
         "daily": {
-          "opensAt": "10:30",
-          "closesAt": "03:00"
+          "opensAt": "10:00",
+          "closesAt": "04:00"
         }
       },
       "taxRate": null
@@ -254,8 +254,8 @@
       "status": "OPEN",
       "hours": {
         "daily": {
-          "opensAt": "10:30",
-          "closesAt": "03:00"
+          "opensAt": "10:00",
+          "closesAt": "04:00"
         }
       },
       "taxRate": null
@@ -270,8 +270,8 @@
       "status": "COMING_SOON",
       "hours": {
         "daily": {
-          "opensAt": "10:30",
-          "closesAt": "03:00"
+          "opensAt": "10:00",
+          "closesAt": "04:00"
         }
       },
       "taxRate": null
@@ -286,8 +286,8 @@
       "status": "OPEN",
       "hours": {
         "daily": {
-          "opensAt": "10:30",
-          "closesAt": "03:00"
+          "opensAt": "10:00",
+          "closesAt": "04:00"
         }
       },
       "taxRate": null
@@ -302,8 +302,8 @@
       "status": "COMING_SOON",
       "hours": {
         "daily": {
-          "opensAt": "10:30",
-          "closesAt": "03:00"
+          "opensAt": "10:00",
+          "closesAt": "04:00"
         }
       },
       "taxRate": null
@@ -318,8 +318,8 @@
       "status": "OPEN",
       "hours": {
         "daily": {
-          "opensAt": "10:30",
-          "closesAt": "03:00"
+          "opensAt": "10:00",
+          "closesAt": "04:00"
         }
       },
       "taxRate": null
@@ -334,8 +334,8 @@
       "status": "OPEN",
       "hours": {
         "daily": {
-          "opensAt": "10:30",
-          "closesAt": "03:00"
+          "opensAt": "10:00",
+          "closesAt": "04:00"
         }
       },
       "taxRate": null
@@ -350,8 +350,8 @@
       "status": "COMING_SOON",
       "hours": {
         "daily": {
-          "opensAt": "10:30",
-          "closesAt": "03:00"
+          "opensAt": "10:00",
+          "closesAt": "04:00"
         }
       },
       "taxRate": null
@@ -366,8 +366,8 @@
       "status": "OPEN",
       "hours": {
         "daily": {
-          "opensAt": "10:30",
-          "closesAt": "03:00"
+          "opensAt": "10:00",
+          "closesAt": "04:00"
         }
       },
       "taxRate": null

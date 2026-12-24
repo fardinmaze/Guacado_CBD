@@ -1,6 +1,6 @@
 import { computed, reactive, watch } from 'vue'
 import { findItem, findStore, isOrderable, taxRateFor } from './lib/catalog'
-import { defaultSelection, isStale, lineCents, setLevel, togglePick, totals } from './lib/pricing'
+import { defaultSelection, groupApplies, isStale, lineCents, setLevel, togglePick, totals } from './lib/pricing'
 
 // One persisted store for the guest's store choice, the bag and the meal being built.
 // This is what makes a refresh or the back gesture safe (the #1 bug in the app we analysed).
@@ -65,6 +65,10 @@ export function useOrder() {
   function pick(groupKey, name) {
     const g = draftItem.value.groups.find((x) => x.key === groupKey)
     state.draft.selections[groupKey] = togglePick(g, state.draft.selections[groupKey] ?? [], name)
+    // Drop choices that no longer apply, e.g. double wrap after switching from Burrito to Bowl.
+    for (const other of draftItem.value.groups) {
+      if (!groupApplies(other, state.draft.selections)) state.draft.selections[other.key] = []
+    }
   }
   function level(groupKey, name, lvl) {
     state.draft.selections[groupKey] = setLevel(state.draft.selections[groupKey] ?? [], name, lvl)

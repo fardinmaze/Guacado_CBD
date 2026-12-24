@@ -5,7 +5,7 @@
 Covers the marketing site (/, /menu, /catering, /locations) plus global chrome. Each row shows **Now** and **New**. Anything not listed stays as is.
 
 **Rules used**
-- Facts only from the site data: pickup only (no delivery), open daily 10:30am–3am, 19 open locations in 6 states, prices from `menu.json`. No invented promos, rewards or claims.
+- Facts only from the site data: pickup only (no delivery), open daily 10am–4am, 19 open locations in 6 states, prices from `menu.json`. No invented promos, rewards or claims.
 - Voice: friendly, quick, a little cheeky. Short sentences. Say what the guest gets, then what to tap.
 - One verb per button: Order, Build, Find, Call/Email. Never "Click here", "Submit", "Learn more".
 - Numbers beat adjectives: "from $11.95" works; speed claims like "ready in minutes" are not used (no data).
@@ -18,7 +18,7 @@ Covers the marketing site (/, /menu, /catering, /locations) plus global chrome. 
 
 | Where | Now | New |
 |---|---|---|
-| Utility bar left | Open every day · 10:30am – 3am | Open every day, 10:30am to 3am |
+| Utility bar left | Open every day · 10am – 4am | Open every day, 10am to 4am |
 | Utility bar right | Accessibility | Accessibility |
 | Nav | Menu · Catering · Locations · Order | Menu · Catering · Locations · Order |
 | Header action | Find a location | Find a location |
@@ -39,7 +39,7 @@ Covers the marketing site (/, /menu, /catering, /locations) plus global chrome. 
 ### Hero
 | | Now | New |
 |---|---|---|
-| Badge | Open till 3am | Open till 3am |
+| Badge | Open till 4am | Open till 4am |
 | Headline | Your bowl. Your way. | Your bowl. Your way. |
 | Sub | Build your own from $11.95 | Build your own from {$11.95} |
 | Body | Pick a base, a protein, fresh toppings and a homemade sauce. | Four picks and it's yours: base, protein, toppings, sauce. |
@@ -124,12 +124,12 @@ Covers the marketing site (/, /menu, /catering, /locations) plus global chrome. 
 |---|---|---|
 | Eyebrow | Order ahead for pickup | Order ahead for pickup |
 | Headline | Find your Guacado | Find your Guacado |
-| Lead | 19 open, 4 coming soon across 6 states. Open every day from 10:30am to 3am. | {19} open and {4} coming soon in {6} states. Open every day from 10:30am to 3am. |
+| Lead | 19 open, 4 coming soon across 6 states. Open every day from 10am to 4am. | {19} open and {4} coming soon in {6} states. Open every day from 10am to 4am. |
 | Search placeholder | Enter a city, street or ZIP code | Search by city, street or ZIP |
 | Search label (sr-only) | Search locations by street, city or ZIP | Search locations by city, street or ZIP |
 | Empty state | No locations match "{q}". Try a city or ZIP code. | No locations match "{q}". Check the spelling or try a nearby ZIP. |
 | Show-all button | See all {n} locations | See all {n} locations |
-| Card, open | Open daily · 10:30am – 3am | Open daily, 10:30am to 3am |
+| Card, open | Open daily · 10am – 4am | Open daily, 10am to 4am |
 | Card, soon | Coming soon | Coming soon |
 | Card buttons | Order pickup · Directions | Order pickup · Get directions |
 
@@ -177,7 +177,7 @@ H1 is "Find your Guacado" (same block as home, full list). Add one line under th
 | Small links | Full menu on guacadomexican.com · Catering packages · All locations · Accessibility | Same |
 | Promo kicker | Order online | Order for pickup |
 | Promo headline | Skip the line | Skip the line |
-| Promo body | Pick up at your nearest Guacado, open every day 10:30am – 3am. | Pick up at your nearest Guacado, open every day 10:30am to 3am. |
+| Promo body | Pick up at your nearest Guacado, open every day 10am – 4am. | Pick up at your nearest Guacado, open every day 10am to 4am. |
 | Promo button | Order now | Order pickup |
 | Promo link | Find a location | Find a location |
 | Contact | Contact us / email | Questions? Email us (email shown, tap to copy) |
@@ -195,10 +195,10 @@ H1 is "Find your Guacado" (same block as home, full list). Add one line under th
 ## 8. SEO (page title · meta description, 155 characters max)
 | Page | Title | Description |
 |---|---|---|
-| Home | Guacado Mexican Grill · Build-Your-Own Bowls, Birria Tacos, Pickup | Order birria tacos, burrito bowls and family kits for pickup. Open daily till 3am at 19 locations across NY, NJ, MD, CT, PA and MI. |
+| Home | Guacado Mexican Grill · Build-Your-Own Bowls, Birria Tacos, Pickup | Order birria tacos, burrito bowls and family kits for pickup. Open daily till 4am at 19 locations across NY, NJ, MD, CT, PA and MI. |
 | Menu | Menu and Prices · Guacado Mexican Grill | See every bowl, taco, kit, side and drink with prices. Build your own from $11.95 and order for pickup. |
 | Catering | Catering · Guacado Mexican Grill | Birthdays, offices, weddings and game day. Tell us the date and headcount and we'll plan the Mexican spread. |
-| Locations | Find a Guacado Near You · Guacado Mexican Grill | 19 locations open daily 10:30am to 3am in NY, NJ, MD, CT, PA and MI. Search by city or ZIP and order for pickup. |
+| Locations | Find a Guacado Near You · Guacado Mexican Grill | 19 locations open daily 10am to 4am in NY, NJ, MD, CT, PA and MI. Search by city or ZIP and order for pickup. |
 
 ## 9. Open questions for the owner
 1. Is "Order pickup" the right wording, or does the brand prefer "Order online"?

@@ -1,5 +1,5 @@
 // Store hours and pickup slots, computed in the store's own time zone (03-TECH-SPEC §5).
-// Hours such as 10:30 → 03:00 cross midnight and belong to the day they open.
+// Hours such as 10:00 → 04:00 cross midnight and belong to the day they open.
 
 const toMin = (hhmm) => {
   const [h, m] = hhmm.split(':').map(Number)
@@ -27,7 +27,7 @@ function realMinutes(now, tz, wall) {
 
 export const hoursOf = (store) => store.hours.daily
 
-/** "3am", "10:30am" */
+/** "4am", "10:30am" (any time) */
 export function clockLabel(hhmm) {
   const [h, m] = hhmm.split(':').map(Number)
   const h12 = h % 12 || 12
@@ -72,7 +72,7 @@ const SLOT = 15
  * Closed: from opening + 15m. `max` caps how many are returned.
  * Only whole elapsed minutes are added to `now`, so a DST change cannot shift a slot.
  */
-export function pickupSlots(store, now = new Date(), { prepMinutes = 12, max = 48 } = {}) {
+export function pickupSlots(store, now = new Date(), { prepMinutes = 12, max = 72 } = {}) {
   if (store.status !== 'OPEN') return []
   const closeIn = minutesUntilClose(store, now)
   const { opensAt, closesAt } = hoursOf(store)

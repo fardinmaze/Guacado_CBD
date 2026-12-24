@@ -39,7 +39,7 @@ Other links:
 - Facebook: https://www.facebook.com/61573724264624
 - Instagram: https://www.instagram.com/guacadomexicangrill
 - Email: guacadomexicangrill@gmail.com
-- Hours (all locations, per current site): **Mon–Sun 10:30am – 3am**
+- Hours (all locations, per current site): **Mon–Sun 10am – 4am**
 
 **About the order URL.** It contains the misspelling `gaucado`. Keep the URL exactly as it is, because it is the live ordering link. But never write the brand name as "Gaucado" or "Guac Ado" in copy.
 
@@ -241,7 +241,7 @@ Rules:
 
 1. **Header**: see §7.
 2. **Hero**:
-   - Open-hours pill: "Open every day · 10:30am – 3am".
+   - Open-hours pill: "Open every day · 10am – 4am".
    - Script line: "From our fresh selection".
    - H1: **BUILD / YOUR / OWN!** (each word on its own line, the "!" in lime).
    - A lead paragraph and two CTAs: ORDER ONLINE and BUILD YOUR BOWL (anchors to #build).
