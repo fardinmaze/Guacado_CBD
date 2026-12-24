@@ -1,4 +1,5 @@
 <script setup>
+import BagName from './BagName.vue'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { findItem } from '@/order/lib/catalog'
@@ -22,19 +23,21 @@ const store = computed(() => order.store.value)
 const t = computed(() => order.totalsFor(0))
 const toSlug = (name) => name.toLowerCase().replace(/[^a-z]+/g, '-')
 
-const view = (line) => {
+const view = (line, shared) => {
   const item = findItem(line.itemSlug)
   const isBuild = item.slug === 'build-your-own'
   const base = line.selections.base?.[0]?.name
   const what = isBuild && base ? base : item.name
+  // With several bags the heading already says who it is for.
+  const name = shared ? '' : order.nameFor(line)
   return {
     line,
     item,
-    title: line.label || what,
-    sub: line.label ? what : '',
+    title: name || what,
+    sub: name ? what : '',
     // Skip a row that only repeats the heading ("Burrito", "Organic Lemonade") unless it carries a price
     // the line needs (a fixed item's own price shows as the line total anyway).
-    rows: breakdown(item, line.selections).filter((r) => r.label !== (line.label ? what : item.name) && r.label !== what),
+    rows: breakdown(item, line.selections).filter((r) => r.label !== (name ? what : item.name) && r.label !== what),
     total: lineCents(item, line),
     editable: !!item.groups?.length || item.kind === 'CATERING',
     perPerson: !!item.perPerson,
@@ -43,7 +46,10 @@ const view = (line) => {
     when: line.event ? whenText(line.event) : '',
   }
 }
-const lines = computed(() => order.state.lines.map(view))
+const lines = computed(() => order.state.lines)
+const shared = computed(() => order.bags.value.length > 1)
+const bags = computed(() => order.bags.value.map((b) => ({ ...b, lines: b.lines.map((l) => view(l, shared.value)) })))
+const heading = computed(() => (shared.value ? 'Your order' : bags.value[0]?.title ?? order.bagTitle.value))
 function whenText(e) {
   const d = new Date(`${e.date}T${e.time}`)
   if (Number.isNaN(d.getTime())) return ''
@@ -104,7 +110,8 @@ function checkout() {
         <div ref="root" class="sheet" role="dialog" aria-modal="true" aria-labelledby="bag-title">
           <header class="sheet__top">
             <div>
-              <h2 id="bag-title">Your bag</h2>
+              <h2 id="bag-title">{{ heading }}</h2>
+              <BagName />
               <p v-if="store" class="where">Pickup from {{ store.address }}, {{ store.city }}</p>
             </div>
             <button ref="closeBtn" type="button" class="x" aria-label="Close bag" @click="hide">
@@ -119,8 +126,13 @@ function checkout() {
           </div>
 
           <div v-else class="body">
+            <section v-for="b in bags" :key="b.key" class="bag" :aria-label="b.title">
+              <div v-if="shared" class="bag__head">
+                <h3>{{ b.title }}</h3>
+                <span>{{ cents(b.subtotal) }}</span>
+              </div>
             <ul class="lines">
-              <li v-for="v in lines" :key="v.line.id" class="line">
+              <li v-for="v in b.lines" :key="v.line.id" class="line">
                 <div class="line__head">
                   <div class="line__names">
                     <p class="line__name">{{ v.title }}</p>
@@ -157,6 +169,7 @@ function checkout() {
                 </div>
               </li>
             </ul>
+            </section>
 
             <label class="ut">
               <input type="checkbox" :checked="order.state.utensils" @change="order.setUtensils($event.target.checked)" />
@@ -214,6 +227,9 @@ function checkout() {
 .empty__t { font: 900 26px/1.1 var(--f-display); font-stretch: 74%; color: var(--ink); text-transform: uppercase; }
 
 .body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 4px var(--gut-r) 20px var(--gut-l); }
+.bag__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; padding: 10px 12px; border-radius: 8px; background: var(--surface); }
+.bag__head h3 { font: 600 18px/1 var(--f-display); font-stretch: 76%; text-transform: uppercase; }
+.bag__head span { font-weight: 600; font-size: 14px; }
 .lines { list-style: none; margin: 0; padding: 0; }
 .line { padding: 18px 0; border-bottom: 1px solid var(--line); display: grid; gap: 10px; }
 .line__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }

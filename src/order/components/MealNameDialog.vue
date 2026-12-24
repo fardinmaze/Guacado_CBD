@@ -1,5 +1,6 @@
 <script setup>
-import { nextTick, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
+import { useOrder } from '@/order/useOrder'
 
 // "Who's this meal for?" — asked after ADD TO BAG (builder and family meals). A name is required;
 // it is written on the bag. Emits `confirm(name)` or `cancel`.
@@ -13,12 +14,16 @@ const emit = defineEmits(['confirm', 'cancel'])
 const name = ref('')
 const err = ref('')
 const input = ref(null)
+// Once we know the guest's name, their own bag is one tap; the field is for someone else.
+const order = useOrder()
+const owner = computed(() => order.state.guestName.trim())
+const addToMine = () => emit('confirm', owner.value.slice(0, 30))
 
 watch(
   () => props.open,
   async (on) => {
     if (!on) return
-    name.value = props.initial
+    name.value = props.initial === owner.value ? '' : props.initial
     err.value = ''
     await nextTick()
     input.value?.focus()
@@ -41,6 +46,10 @@ function submit() {
       <form class="nm__box" role="dialog" aria-modal="true" aria-labelledby="nm-t" novalidate @submit.prevent="submit">
         <h2 id="nm-t" class="nm__t">{{ title }}</h2>
         <p class="nm__d">We'll write the name on the bag so everyone gets the right meal.</p>
+        <template v-if="owner">
+          <button type="button" class="nm__mine" @click="addToMine">{{ editing ? 'Move to' : 'Add to' }} {{ order.bagTitle.value }}</button>
+          <p class="nm__or">or for someone else</p>
+        </template>
         <label class="nm__f">
           <span class="sr-only">Meal name</span>
           <input ref="input" v-model="name" type="text" maxlength="30" autocomplete="given-name" placeholder="e.g. Sara" :aria-invalid="!!err" aria-describedby="nm-e" />
@@ -60,6 +69,9 @@ function submit() {
 .nm__box { width: min(100%, 440px); padding: 28px 24px 22px; background: #fff; border-radius: 6px; box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.5); }
 .nm__t { font: 900 30px/1 var(--f-display); font-stretch: 74%; text-transform: uppercase; }
 .nm__d { margin: 10px 0 18px; font-size: 14px; color: var(--ink-muted); }
+.nm__mine { width: 100%; min-height: 52px; border: 0; border-radius: 4px; background: var(--guac); color: #fff; font: 600 16px/1 var(--f-display); font-stretch: 80%; text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer; }
+.nm__mine:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.nm__or { margin: 14px 0 8px; text-align: center; font-size: 13px; color: var(--ink-muted); }
 .nm__f input { width: 100%; min-height: 52px; padding: 0 14px; border: 1.5px solid #c8bfb0; border-radius: 4px; font: 600 17px var(--f-body); color: var(--ink); }
 .nm__f input:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
 .nm__f input[aria-invalid='true'] { border-color: var(--chili); }

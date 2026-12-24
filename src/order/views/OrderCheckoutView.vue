@@ -1,5 +1,5 @@
 <script setup>
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { site } from '@/data/site'
 import { findItem } from '@/order/lib/catalog'
 import { asapMinutes, minutesUntilClose, pickupSlots } from '@/order/lib/hours'
@@ -21,7 +21,8 @@ const slots = computed(() => (store.value ? pickupSlots(store.value, now) : []))
 const when = ref(isOpen.value ? 'asap' : 'later')
 const slot = ref(slots.value[0]?.at ?? '')
 const tipPct = ref(0)
-const f = reactive({ name: '', phone: '', email: '' })
+const f = reactive({ name: order.state.guestName, phone: '', email: '' })
+watch(() => f.name, (name) => (order.state.guestName = name.slice(0, 40)))
 const touched = reactive({ name: false, phone: false, email: false })
 
 const rules = {
@@ -109,7 +110,7 @@ const eta = computed(() => asapMinutes(12, 0))
         <li v-for="x in lines" :key="x.l.id">
           <div>
             <strong>{{ x.l.qty }} × {{ x.item.name }}</strong>
-            <span v-if="x.l.label" class="for"> for {{ x.l.label }}</span>
+            <span v-if="x.l.label" class="for"> for {{ order.nameFor(x.l) }}</span>
             <p v-if="x.parts.length" class="parts">{{ x.parts.join(' · ') }}</p>
           </div>
           <span class="p">{{ cents(x.price) }}</span>

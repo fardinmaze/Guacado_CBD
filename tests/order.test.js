@@ -847,3 +847,80 @@ describe('ordering flow in the app', () => {
     co.wrapper.unmount()
   })
 })
+
+describe('bag title', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    __resetOrder()
+  })
+  it('uses the guest first name once it is known', () => {
+    const o = useOrder()
+    expect(o.bagTitle.value).toBe('Your bag')
+    o.state.guestName = '  Sam Lee '
+    expect(o.bagTitle.value).toBe('Sam’s bag')
+  })
+})
+
+describe('naming the bag from the drawer', () => {
+  it('saves the typed name and renames the bag', async () => {
+    __resetOrder()
+    const { mount } = await import('@vue/test-utils')
+    const BagName = (await import('@/order/components/BagName.vue')).default
+    const w = mount(BagName)
+    await w.find('input').setValue('Sam Lee')
+    await w.find('form').trigger('submit')
+    expect(useOrder().bagTitle.value).toBe('Sam’s bag')
+    expect(w.text()).toBe('Change name')
+    __resetOrder()
+  })
+})
+
+describe('bag name from "Who\'s this meal for?"', () => {
+  it('takes the first meal name and keeps it for later meals', () => {
+    __resetOrder()
+    const o = useOrder()
+    for (const name of ['Sara', 'Omar']) {
+      o.openDraft('build-your-own')
+      o.pick('protein', 'Grilled Steak')
+      o.setLabel(name)
+      o.commitDraft()
+    }
+    expect(o.bagTitle.value).toBe('Sara’s bag')
+    __resetOrder()
+  })
+})
+
+describe('a bag for each person', () => {
+  const meal = (o, name) => {
+    o.openDraft('build-your-own')
+    o.pick('protein', 'Grilled Steak')
+    o.toggleExtra('churros')
+    o.setLabel(name)
+    o.commitDraft()
+  }
+  it('keeps the guest and their brother apart, sides included', () => {
+    __resetOrder()
+    const o = useOrder()
+    meal(o, 'Fardin')
+    meal(o, 'Sami')
+    expect(o.bags.value.map((b) => [b.title, b.lines.map((l) => l.itemSlug)])).toEqual([
+      ['Fardin’s bag', ['build-your-own', 'churros']],
+      ['Sami’s bag', ['build-your-own', 'churros']],
+    ])
+    expect(o.bags.value.reduce((n, b) => n + b.subtotal, 0)).toBe(o.subtotal.value)
+    o.state.guestName = 'Fardin CBD'
+    expect(o.bags.value).toHaveLength(2)
+    __resetOrder()
+  })
+  it('offers the guest’s own bag in one tap', async () => {
+    __resetOrder()
+    useOrder().state.guestName = 'Fardin'
+    const { mount } = await import('@vue/test-utils')
+    const Dialog = (await import('@/order/components/MealNameDialog.vue')).default
+    const w = mount(Dialog, { props: { open: true }, global: { stubs: { teleport: true } } })
+    expect(w.find('.nm__mine').text()).toBe('Add to Fardin’s bag')
+    await w.find('.nm__mine').trigger('click')
+    expect(w.emitted('confirm')[0]).toEqual(['Fardin'])
+    __resetOrder()
+  })
+})
